@@ -1,0 +1,15 @@
+# Day 27 · ngưỡng của nhóm. Mỗi dòng một lý do lấy từ track_health_0N.csv.
+calib_deg: 0.5          # tiêu chí lô, không đổi (0.5 deg ~ 8.7 px tại tâm ảnh với fx=1000 px)
+calib_min_frames: 3     # lý do: lọc nhiễu đơn lẻ 1-2 frame trên sequence_02 sạch (frame 1 lệch 4.5 px), trong khi lỗi calib/sync thật trên seq01 và seq03 kéo dài >= 10 frame liên tiếp
+moving_px: 6.0          # lý do: trên các camera sạch chênh lệch trung vị xe chạy - xe đỗ thường < 2.5 px (cao nhất 1 frame lẻ ở seq02 cam03 là 4.5 px), còn seq03 cam05 vọt lên trung vị 9.7 px ở frame 0-9
+moving_speed_ms: 1.0    # lý do: trên 41 track của seq01-04 nhóm xe đỗ có speed_ms 0.00-0.75 m/s còn nhóm xe chạy từ 6.77-13.36 m/s nên ngưỡng 1.0 m/s tách sạch hai cụm
+size_cv: 0.05           # lý do: 38/41 track có size_cv = 0.0000, 2 track đổi ID (seq03 track 4, 6) có size_cv ~0.021, riêng seq01 track 3 vọt lên 0.1111 (chiều dài l trôi 25% > 2*0.05)
+yaw_jump_deg: 120       # lý do: 40/41 track có max_yaw_jump_deg = 0.0 deg, duy nhất seq03 track 2 nhảy góc 180.0 deg ở frame 6-9
+v_max_car_ms: 50        # lý do: vận tốc tức thời của mọi xe chạy thật trên seq01-04 đều <= 14.07 m/s (~50.6 km/h), còn cặp nhảy ID ở seq03 (track 4 và 6 tại frame 11->12) vọt lên 84 m/s
+no_support_frames: 3    # lý do: 40/41 track luôn có 336-735 điểm LiDAR/frame, riêng ghost box seq04 track 90 có 0 điểm suốt 8 frame liên tiếp (frame 4-11)
+min_points: 10
+match_gate_px: 120
+lidar_span_ratio: 1.20  # lý do: Nhánh B - trên 39/40 track có điểm LiDAR tỷ lệ l_box/l_lidar = 0.98-1.02x, chỉ seq01 track 3 (1.25x ở frame 10-19) và seq04 track 5 (1.99x, 9.50m/4.77m) vượt 1.20x
+min_2d_iou: 0.15        # lý do: Nhánh B - mọi xe thật nằm trọn trong khung ảnh có max IoU 2D-3D >= 0.40 trên ít nhất 1 camera, riêng ghost box seq04 track 90 có max IoU <= 0.04 suốt frame 4-11
+car_size_range: {l: [3.0, 6.0], w: [1.4, 2.3], h: [1.2, 2.2]}
+rules_on: [calib_step, moving_only, size_plausible, size_drift, implied_speed, no_support, lidar_span_mismatch, no_2d_consensus]

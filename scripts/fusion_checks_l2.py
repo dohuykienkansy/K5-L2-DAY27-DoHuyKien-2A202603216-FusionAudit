@@ -17,12 +17,13 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from day27_geometry import points_in_box, project_box, read_pcd_xyz, velo_to_cam
+from day27_geometry import euler_xyz, points_in_box, project_box, read_pcd_xyz, velo_to_cam
 
 DEFAULTS = {
     "calib_deg": 0.5, "calib_min_frames": 3, "moving_px": 6.0, "moving_speed_ms": 1.0,
     "size_cv": 0.05, "yaw_jump_deg": 120, "v_max_car_ms": 50, "no_support_frames": 3,
     "min_points": 10, "match_gate_px": 120,
+    "lidar_span_ratio": 1.20, "min_2d_iou": 0.15,
     "car_size_range": {"l": [3.0, 6.0], "w": [1.4, 2.3], "h": [1.2, 2.2]},
     "rules_on": ["calib_step", "moving_only", "size_plausible", "size_drift", "implied_speed", "no_support"],
 }
@@ -201,6 +202,74 @@ def no_support(ctx):
                 bad.append(row["frame"])
         for start, end in runs(bad, th["no_support_frames"]):
             out.append(flag(ctx, "support", "no_support", f"< {th['min_points']} pts", "", tid, start, end))
+    return out
+
+
+def _iou_2d(box_a, box_b):
+    x0, y0 = max(box_a[0], box_b[0]), max(box_a[1], box_b[1])
+    x1, y1 = min(box_a[2], box_b[2]), min(box_a[3], box_b[3])
+    inter = max(0.0, x1 - x0) * max(0.0, y1 - y0)
+    if inter <= 0.0:
+        return 0.0
+    area_a = max(0.0, box_a[2] - box_a[0]) * max(0.0, box_a[3] - box_a[1])
+    area_b = max(0.0, box_b[2] - box_b[0]) * max(0.0, box_b[3] - box_b[1])
+    return inter / max(area_a + area_b - inter, 1e-6)
+
+
+@rule("lidar_span_mismatch")
+def lidar_span_mismatch(ctx):
+    """Branch B rule 1: cuboid length exceeds actual internal LiDAR cluster span by > lidar_span_ratio."""
+    th, out = ctx["th"], []
+    ratio_th = th.get("lidar_span_ratio", 1.20)
+    min_pts = max(20, th["min_points"])
+    clouds = {}
+    for tid, rows in ctx["tracks"].items():
+        bad = {}
+        for row in rows:
+            idx = row["frame"]
+            if idx not in clouds:
+                clouds[idx] = read_pcd_xyz(ctx["dir"] / f"lidar/{idx:06d}.pcd")
+            cloud = clouds[idx]
+            above = cloud[cloud[:, 2] > row["z"] - row["h"] / 2 + 0.2]
+            rot = euler_xyz(0.0, 0.0, row["yaw"])
+            local = (above - [row["x"], row["y"], row["z"]]) @ rot
+            half = np.array([row["l"], row["w"], row["h"]]) / 2 + 0.1
+            inside = local[(np.abs(local) <= half).all(1)]
+            if len(inside) >= min_pts:
+                span_l = float(inside[:, 0].max() - inside[:, 0].min())
+                ratio = row["l"] / max(span_l, 0.1)
+                if ratio > ratio_th:
+                    bad[idx] = ratio
+        for start, end in runs(bad.keys(), th["calib_min_frames"]):
+            peak = max(bad[f] for f in range(start, end + 1) if f in bad)
+            out.append(flag(ctx, "label", "lidar_span_mismatch", f"box/lidar {peak:.2f}x", "", tid, start, end))
+    return out
+
+
+@rule("no_2d_consensus")
+def no_2d_consensus(ctx):
+    """Branch B rule 2: cuboid fully visible in camera(s) but max 2D IoU < min_2d_iou across all visible cameras."""
+    th, out = ctx["th"], []
+    iou_th = th.get("min_2d_iou", 0.15)
+    size = ctx["calib"]["image_size"]
+    for tid, rows in ctx["tracks"].items():
+        bad = {}
+        for row in rows:
+            idx = row["frame"]
+            cam_ious = []
+            for cam, mounts in ctx["calib"]["cam_to_velo_by_frame"].items():
+                box = project_box(row, ctx["calib"]["intrinsic"][cam], velo_to_cam(mounts[idx]), size)
+                if box is None:
+                    continue
+                if not (0 <= box[0] and box[2] <= size[0] and 0 <= box[1] and box[3] <= size[1]):
+                    continue
+                dets = ctx["dets"][idx].get(cam) or []
+                cam_ious.append(max((_iou_2d(box, d) for d in dets), default=0.0))
+            if cam_ious and max(cam_ious) < iou_th:
+                bad[idx] = max(cam_ious)
+        for start, end in runs(bad.keys(), th["no_support_frames"]):
+            peak = max(bad[f] for f in range(start, end + 1) if f in bad)
+            out.append(flag(ctx, "support", "no_2d_consensus", f"max_iou {peak:.2f}", "", tid, start, end))
     return out
 
 

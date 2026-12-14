@@ -1,0 +1,5 @@
+seq,kind,cam,track_id,frame_from,frame_to,rule,value,checked,correct
+sequence_03,sync,cam05,,0,9,moving_only,moving-static 9.7 px,yes,yes
+sequence_03,label,,2,6,9,yaw_flip,heading jump > threshold,yes,yes
+sequence_03,label,,4,11,12,implied_speed,84 m/s,yes,yes
+sequence_03,label,,6,11,12,implied_speed,84 m/s,yes,yes
