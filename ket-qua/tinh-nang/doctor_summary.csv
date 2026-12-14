@@ -1,0 +1,13 @@
+seq,cam,diagnosis,static_median_px,moving_median_px,reg_intercept_px,reg_slope_px_per_ms,cusum_max_deg,cusum_change_frame,routed_turns_seq,detail
+sequence_01,cam01,CLEAN,2.41,2.01,2.82,-0.005,0.0,,3,"Cảm biến sạch (đỗ 2.4 px, chạy 2.0 px < 8.7 px)"
+sequence_01,cam03,CALIB_STEP (SNS),15.84,13.28,13.21,-0.127,9.3,8,3,"CUSUM điểm gãy frame 8 (S_max=9.30°): đỗ=18.7 px, chạy=20.5 px; gợi ý bù yaw -0.92° (còn 2.2 px)"
+sequence_01,cam05,CLEAN,2.44,2.15,2.71,0.003,0.0,,3,"Cảm biến sạch (đỗ 2.4 px, chạy 2.2 px < 8.7 px)"
+sequence_02,cam01,CLEAN,1.7,2.31,2.1,0.061,0.0,,1,"Cảm biến sạch (đỗ 1.7 px, chạy 2.3 px < 8.7 px)"
+sequence_02,cam03,CLEAN,1.6,3.06,2.06,0.111,0.0,,1,"Cảm biến sạch (đỗ 1.6 px, chạy 3.1 px < 8.7 px)"
+sequence_02,cam05,CLEAN,2.07,2.5,2.5,0.032,0.0,,1,"Cảm biến sạch (đỗ 2.1 px, chạy 2.5 px < 8.7 px)"
+sequence_03,cam01,CLEAN,2.19,1.71,2.81,-0.041,0.0,,4,"Cảm biến sạch (đỗ 2.2 px, chạy 1.7 px < 8.7 px)"
+sequence_03,cam03,CLEAN,2.05,2.23,2.16,0.042,0.0,,4,"Cảm biến sạch (đỗ 2.1 px, chạy 2.2 px < 8.7 px)"
+sequence_03,cam05,TIME_SYNC (SNS/PRC),2.08,9.59,1.28,1.981,0.05,,4,"Hồi quy dốc b1=+1.98 px/(m/s) (đỗ=2.1 px, chạy=9.6 px); độ trễ ~195.0 ms [IQR 168–244 ms], ảnh hưởng 16/20 frame"
+sequence_04,cam01,CLEAN,2.58,2.09,4.1,-0.084,0.0,,2,"Cảm biến sạch (đỗ 2.6 px, chạy 2.1 px < 8.7 px)"
+sequence_04,cam03,CLEAN,1.79,2.92,2.34,0.089,0.0,,2,"Cảm biến sạch (đỗ 1.8 px, chạy 2.9 px < 8.7 px)"
+sequence_04,cam05,CLEAN,3.08,2.31,4.03,-0.115,0.0,,2,"Cảm biến sạch (đỗ 3.1 px, chạy 2.3 px < 8.7 px)"

@@ -1,0 +1,4 @@
+seq,kind,cam,track_id,frame_from,frame_to,rule,value,checked,correct
+sequence_05,calib,cam01,,12,19,calib_step,0.75 deg,yes,yes
+sequence_05,label,,3,14,15,implied_speed,95 m/s,yes,yes
+sequence_05,label,,8,14,15,implied_speed,91 m/s,yes,yes
